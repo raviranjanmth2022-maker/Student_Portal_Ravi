@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: rgba(99,179,237,0.15);
+    --border-active: rgba(99,179,237,0.5);
+    --accent: #63b3ed;
+    --accent2: #9f7aea;
+    --accent3: #68d391;
+    --danger: #fc8181;
+    --warning: #f6ad55;
+    --text: #e2e8f0;
+    --text-muted: #718096;
+    --text-dim: #4a5568;
+    --radius: 12px;
+    --radius-lg: 18px;
+    --font-heading: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background ── */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(99,179,237,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,179,237,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+  .bg-orb {
+    position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none;
+  }
+  .orb1 { width: 400px; height: 400px; background: rgba(99,179,237,0.07); top: -100px; right: -100px; }
+  .orb2 { width: 300px; height: 300px; background: rgba(159,122,234,0.07); bottom: 0; left: -80px; }
+
+  /* ── Layout ── */
+  .portal-wrap {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center; margin-bottom: 2.5rem;
+    animation: fadeDown 0.6s ease both;
+  }
+  .logo-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(99,179,237,0.1); border: 1px solid var(--border);
+    border-radius: 100px; padding: 6px 16px; margin-bottom: 1rem;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.08em;
+    color: var(--accent); text-transform: uppercase;
+  }
+  .logo-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent3); animation: pulse 2s infinite; }
+  header h1 {
+    font-family: var(--font-heading); font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800;
+    background: linear-gradient(135deg, #e2e8f0 30%, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.2; margin-bottom: 0.5rem;
+  }
+  header p { color: var(--text-muted); font-size: 0.95rem; }
+
+  /* ── Progress Steps ── */
+  .steps-nav {
+    display: flex; align-items: center; gap: 0; margin-bottom: 2.5rem; width: 100%; max-width: 680px;
+    animation: fadeDown 0.6s 0.1s ease both;
+  }
+  .step-item {
+    display: flex; flex-direction: column; align-items: center; flex: 1; position: relative;
+    cursor: pointer;
+  }
+  .step-item:not(:last-child)::after {
+    content: ''; position: absolute; top: 20px; left: 60%; width: 80%; height: 2px;
+    background: var(--border); transition: background 0.4s;
+  }
+  .step-item.completed:not(:last-child)::after { background: var(--accent3); }
+  .step-circle {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-heading); font-weight: 700; font-size: 14px;
+    background: var(--surface); color: var(--text-muted);
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative; z-index: 1;
+  }
+  .step-item.active .step-circle {
+    border-color: var(--accent); color: var(--accent); background: rgba(99,179,237,0.1);
+    box-shadow: 0 0 20px rgba(99,179,237,0.3); transform: scale(1.15);
+  }
+  .step-item.completed .step-circle {
+    border-color: var(--accent3); background: rgba(104,211,145,0.15); color: var(--accent3);
+  }
+  .step-label {
+    font-size: 11px; margin-top: 6px; color: var(--text-dim); text-align: center;
+    font-weight: 500; letter-spacing: 0.03em; transition: color 0.3s;
+  }
+  .step-item.active .step-label { color: var(--accent); }
+  .step-item.completed .step-label { color: var(--accent3); }
+
+  /* ── Form Card ── */
+  .form-card {
+    width: 100%; max-width: 680px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden;
+    animation: slideUp 0.5s 0.2s ease both;
+  }
+  .card-header {
+    padding: 1.5rem 2rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .card-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    flex-shrink: 0;
+  }
+  .card-icon.blue { background: rgba(99,179,237,0.15); }
+  .card-icon.purple { background: rgba(159,122,234,0.15); }
+  .card-icon.green { background: rgba(104,211,145,0.15); }
+  .card-icon.amber { background: rgba(246,173,85,0.15); }
+  .card-header h2 {
+    font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700; color: var(--text);
+  }
+  .card-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── Section Panels ── */
+  .form-section {
+    display: none; animation: panelIn 0.4s ease both;
+  }
+  .form-section.active { display: block; }
+  .section-body { padding: 1.75rem 2rem; }
+
+  /* ── Field Grid ── */
+  .field-grid { display: grid; gap: 1.25rem; }
+  .field-grid.cols2 { grid-template-columns: 1fr 1fr; }
+  .field-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* ── Field ── */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 12px; font-weight: 500; color: var(--text-muted);
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .field label span.req { color: var(--danger); margin-left: 2px; }
+  .input-wrap { position: relative; }
+  .input-wrap .field-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; color: var(--text-dim); pointer-events: none; transition: color 0.2s;
+  }
+  .input-wrap textarea + .field-icon,
+  .input-wrap.textarea .field-icon { top: 14px; transform: none; }
+
+  input, select, textarea {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text); font-family: var(--font-body);
+    font-size: 14px; transition: all 0.25s;
+    outline: none; appearance: none;
+  }
+  input, select { height: 46px; padding: 0 12px 0 40px; }
+  textarea { padding: 12px 12px 12px 40px; resize: vertical; min-height: 90px; line-height: 1.6; }
+  select { cursor: pointer; }
+  input::placeholder, textarea::placeholder { color: var(--text-dim); }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent); background: rgba(99,179,237,0.05);
+    box-shadow: 0 0 0 3px rgba(99,179,237,0.12);
+  }
+  input.error, select.error, textarea.error {
+    border-color: var(--danger); background: rgba(252,129,129,0.05);
+    box-shadow: 0 0 0 3px rgba(252,129,129,0.12);
+    animation: shake 0.4s ease;
+  }
+  input.success, select.success, textarea.success {
+    border-color: var(--accent3);
+  }
+  .field-wrap:focus-within .field-icon { color: var(--accent); }
+  .field-wrap.error-wrap .field-icon { color: var(--danger); }
+
+  .error-msg {
+    font-size: 12px; color: var(--danger); display: flex; align-items: center; gap: 4px;
+    opacity: 0; transform: translateY(-4px); transition: all 0.25s;
+    min-height: 18px;
+  }
+  .error-msg.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── Divider ── */
+  .section-divider {
+    border: none; border-top: 1px solid var(--border); margin: 1.25rem 0;
+  }
+  .section-title {
+    font-family: var(--font-heading); font-size: 0.8rem; font-weight: 600;
+    color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  /* ── Checkbox / Radio row ── */
+  .check-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .check-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 100px;
+    border: 1px solid var(--border); background: var(--surface2);
+    cursor: pointer; font-size: 13px; color: var(--text-muted);
+    transition: all 0.2s; user-select: none;
+  }
+  .check-pill:hover { border-color: var(--border-active); color: var(--text); }
+  .check-pill input[type=checkbox], .check-pill input[type=radio] {
+    width: 14px; height: 14px; padding: 0; accent-color: var(--accent);
+  }
+  .check-pill:has(input:checked) {
+    border-color: var(--accent); background: rgba(99,179,237,0.1); color: var(--accent);
+  }
+
+  /* ── Photo upload ── */
+  .photo-upload {
+    display: flex; align-items: center; gap: 1.25rem;
+    background: var(--surface2); border: 1px dashed var(--border);
+    border-radius: var(--radius-lg); padding: 1.25rem;
+    transition: border-color 0.2s;
+  }
+  .photo-upload:hover { border-color: var(--border-active); }
+  .photo-preview {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: rgba(99,179,237,0.1); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; flex-shrink: 0; overflow: hidden;
+  }
+  .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-info p { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+  .photo-info span { font-size: 11px; color: var(--text-dim); }
+  .btn-upload {
+    font-size: 12px; font-weight: 500; padding: 7px 14px;
+    background: rgba(99,179,237,0.1); border: 1px solid var(--border-active);
+    border-radius: 8px; color: var(--accent); cursor: pointer;
+    transition: all 0.2s; display: inline-block;
+  }
+  .btn-upload:hover { background: rgba(99,179,237,0.2); }
+
+  /* ── Strength indicator ── */
+  .strength-bar { display: flex; gap: 4px; margin-top: 4px; }
+  .strength-seg { height: 3px; flex: 1; border-radius: 2px; background: var(--surface2); transition: background 0.3s; }
+  .strength-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  /* ── Summary Card ── */
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .summary-section {
+    background: var(--surface2); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 1rem 1.25rem;
+  }
+  .summary-section h4 {
+    font-family: var(--font-heading); font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 10px;
+  }
+  .summary-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; }
+  .summary-row .key { color: var(--text-muted); }
+  .summary-row .val { color: var(--text); font-weight: 500; text-align: right; max-width: 55%; }
+
+  /* ── Footer Nav ── */
+  .card-footer {
+    padding: 1.25rem 2rem; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .progress-text { font-size: 12px; color: var(--text-dim); }
+  .progress-text span { color: var(--accent); font-weight: 500; }
+  .btn-row { display: flex; gap: 12px; }
+
+  .btn {
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    padding: 10px 24px; border-radius: var(--radius); border: none;
+    cursor: pointer; transition: all 0.25s; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+  }
+  .btn-ghost:hover { border-color: var(--border-active); color: var(--text); }
+  .btn-primary {
+    background: var(--accent); color: #0a0e1a; font-weight: 600;
+  }
+  .btn-primary:hover { background: #90cdf4; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(99,179,237,0.25); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-success {
+    background: var(--accent3); color: #0a0e1a; font-weight: 600;
+  }
+  .btn-success:hover { background: #9ae6b4; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(104,211,145,0.25); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* ── Success State ── */
+  .success-state {
+    display: none; flex-direction: column; align-items: center; text-align: center;
+    padding: 3rem 2rem; gap: 1rem;
+  }
+  .success-state.show { display: flex; animation: successPop 0.6s cubic-bezier(0.34,1.56,0.64,1) both; }
+  .success-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: rgba(104,211,145,0.15); border: 2px solid var(--accent3);
+    display: flex; align-items: center; justify-content: center; font-size: 36px;
+    animation: spinIn 0.6s ease both;
+  }
+  .success-state h2 { font-family: var(--font-heading); font-size: 1.5rem; font-weight: 800; }
+  .success-state p { color: var(--text-muted); font-size: 14px; max-width: 340px; }
+  .student-id {
+    background: var(--surface2); border: 1px solid var(--border-active);
+    border-radius: var(--radius); padding: 0.75rem 1.5rem;
+    font-family: 'Courier New', monospace; font-size: 1.1rem;
+    color: var(--accent); letter-spacing: 0.1em;
+  }
+
+  /* ── Tooltip ── */
+  [data-tip] { position: relative; cursor: help; }
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: var(--text); font-size: 11px; padding: 5px 10px;
+    border-radius: 6px; white-space: nowrap; pointer-events: none;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  [data-tip]:hover::after { opacity: 1; }
+
+  /* ── Animations ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  @keyframes successPop {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes spinIn {
+    from { transform: rotate(-90deg) scale(0.5); opacity: 0; }
+    to { transform: rotate(0) scale(1); opacity: 1; }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .field-grid.cols2, .field-grid.cols3 { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .card-header, .section-body, .card-footer { padding-left: 1.25rem; padding-right: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+
+<div class="portal-wrap">
+
+  <header>
+    <div class="logo-badge"><div class="logo-dot"></div> Student Registration Portal</div>
+    <h1>Enroll in Your Future</h1>
+    <p>Complete your profile in just a few simple steps</p>
+  </header>
+
+  <!-- Steps Nav -->
+  <nav class="steps-nav" id="stepsNav">
+    <div class="step-item active" data-step="1">
+      <div class="step-circle">1</div>
+      <span class="step-label">Personal</span>
+    </div>
+    <div class="step-item" data-step="2">
+      <div class="step-circle">2</div>
+      <span class="step-label">Academic</span>
+    </div>
+    <div class="step-item" data-step="3">
+      <div class="step-circle">3</div>
+      <span class="step-label">Guardian</span>
+    </div>
+    <div class="step-item" data-step="4">
+      <div class="step-circle">4</div>
+      <span class="step-label">Documents</span>
+    </div>
+    <div class="step-item" data-step="5">
+      <div class="step-circle">5</div>
+      <span class="step-label">Review</span>
+    </div>
+  </nav>
+
+  <!-- Form Card -->
+  <div class="form-card" id="formCard">
+
+    <!-- ══ STEP 1 — Personal Info ══ -->
+    <div id="step1" class="form-section active">
+      <div class="card-header">
+        <div class="card-icon blue">👤</div>
+        <div>
+          <h2>Personal Information</h2>
+          <p>Your basic identification details</p>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <!-- Photo -->
+        <div class="photo-upload" id="photoUploadArea">
+          <div class="photo-preview" id="photoPreview">🎓</div>
+          <div class="photo-info">
+            <p>Upload your student photo</p>
+            <span>JPG, PNG · Max 2 MB · Recommended: 200×200 px</span><br>
+            <label class="btn-upload" style="margin-top:8px">
+              Choose Photo
+              <input type="file" accept="image/*" id="photoInput" style="display:none">
+            </label>
+          </div>
+        </div>
+
+        <div style="margin-top:1.5rem"></div>
+        <div class="field-grid cols2">
+          <div class="field">
+            <label>First Name <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-fname">
+              <span class="field-icon">✦</span>
+              <input type="text" id="fname" placeholder="e.g. Arjun" data-validate="required|minlen:2">
+            </div>
+            <div class="error-msg" id="err-fname">⚠ First name is required</div>
+          </div>
+          <div class="field">
+            <label>Last Name <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-lname">
+              <span class="field-icon">✦</span>
+              <input type="text" id="lname" placeholder="e.g. Sharma" data-validate="required|minlen:2">
+            </div>
+            <div class="error-msg" id="err-lname">⚠ Last name is required</div>
+          </div>
+        </div>
+
+        <div class="field-grid cols3" style="margin-top:1.25rem">
+          <div class="field">
+            <label>Date of Birth <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-dob">
+              <span class="field-icon">📅</span>
+              <input type="date" id="dob" data-validate="required|age:5">
+            </div>
+            <div class="error-msg" id="err-dob">⚠ Valid date of birth required</div>
+          </div>
+          <div class="field">
+            <label>Gender <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-gender">
+              <span class="field-icon">⚧</span>
+              <select id="gender" data-validate="required">
+                <option value="">Select gender</option>
+                <option>Male</option><option>Female</option>
+                <option>Non-binary</option><option>Prefer not to say</option>
+              </select>
+            </div>
+            <div class="error-msg" id="err-gender">⚠ Please select gender</div>
+          </div>
+          <div class="field">
+            <label>Nationality <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-nationality">
+              <span class="field-icon">🌐</span>
+              <select id="nationality" data-validate="required">
+                <option value="">Select</option>
+                <option>Indian</option><option>American</option><option>British</option>
+                <option>Canadian</option><option>Australian</option><option>Other</option>
+              </select>
+            </div>
+            <div class="error-msg" id="err-nationality">⚠ Required</div>
+          </div>
+        </div>
+
+        <hr class="section-divider">
+        <div class="section-title">Contact Details</div>
+
+        <div class="field-grid cols2">
+          <div class="field">
+            <label>Email Address <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-email">
+              <span class="field-icon">✉</span>
+              <input type="email" id="email" placeholder="you@example.com" data-validate="required|email">
+            </div>
+            <div class="error-msg" id="err-email">⚠ Valid email required</div>
+          </div>
+          <div class="field">
+            <label>Phone Number <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-phone">
+              <span class="field-icon">📞</span>
+              <input type="tel" id="phone" placeholder="+91 98765 43210" data-validate="required|phone">
+            </div>
+            <div class="error-msg" id="err-phone">⚠ Valid phone required</div>
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-top:1.25rem">
+          <div class="field">
+            <label>Residential Address <span class="req">*</span></label>
+            <div class="input-wrap field-wrap textarea" id="fw-address">
+              <span class="field-icon" style="top:14px;transform:none">📍</span>
+              <textarea id="address" placeholder="House / Street / City / State / PIN" data-validate="required|minlen:10"></textarea>
+            </div>
+            <div class="error-msg" id="err-address">⚠ Please enter your address</div>
+          </div>
+        </div>
+
+        <hr class="section-divider">
+        <div class="section-title">Security</div>
+        <div class="field-grid cols2">
+          <div class="field">
+            <label>Password <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-password">
+              <span class="field-icon">🔒</span>
+              <input type="password" id="password" placeholder="Min 8 chars" data-validate="required|password" oninput="checkStrength(this.value)">
+            </div>
+            <div class="strength-bar">
+              <div class="strength-seg" id="seg1"></div>
+              <div class="strength-seg" id="seg2"></div>
+              <div class="strength-seg" id="seg3"></div>
+              <div class="strength-seg" id="seg4"></div>
+            </div>
+            <div class="strength-label" id="strengthLabel">Enter a password</div>
+            <div class="error-msg" id="err-password">⚠ Min 8 chars required</div>
+          </div>
+          <div class="field">
+            <label>Confirm Password <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-confirm">
+              <span class="field-icon">🔑</span>
+              <input type="password" id="confirm" placeholder="Repeat password" data-validate="required|match:password">
+            </div>
+            <div class="error-msg" id="err-confirm">⚠ Passwords must match</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 2 — Academic Info ══ -->
+    <div id="step2" class="form-section">
+      <div class="card-header">
+        <div class="card-icon purple">🎓</div>
+        <div>
+          <h2>Academic Information</h2>
+          <p>Your enrollment & programme details</p>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="field-grid cols2">
+          <div class="field">
+            <label>Student ID / Roll Number</label>
+            <div class="input-wrap field-wrap" id="fw-rollno">
+              <span class="field-icon">#</span>
+              <input type="text" id="rollno" placeholder="Auto-generated on submit" readonly style="opacity:0.5;cursor:not-allowed">
+            </div>
+            <div class="error-msg" id="err-rollno"></div>
+          </div>
+          <div class="field">
+            <label>Academic Year <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-acyear">
+              <span class="field-icon">📆</span>
+              <select id="acyear" data-validate="required">
+                <option value="">Select year</option>
+                <option>2024–25</option><option>2025–26</option><option>2026–27</option>
+              </select>
+            </div>
+            <div class="error-msg" id="err-acyear">⚠ Required</div>
+          </div>
+        </div>
+
+        <div class="field-grid cols2" style="margin-top:1.25rem">
+          <div class="field">
+            <label>Faculty / School <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-faculty">
+              <span class="field-icon">🏛</span>
+              <select id="faculty" data-validate="required" onchange="updateDept()">
+                <option value="">Select faculty</option>
+                <option>Engineering & Technology</option>
+                <option>Science & Mathematics</option>
+                <option>Humanities & Social Science</option>
+                <option>Business & Management</option>
+                <option>Arts & Design</option>
+              </select>
+            </div>
+            <div class="error-msg" id="err-faculty">⚠ Required</div>
+          </div>
+          <div class="field">
+            <label>Department <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-dept">
+              <span class="field-icon">📚</span>
+              <select id="dept" data-validate="required">
+                <option value="">Select faculty first</option>
+              </select>
+            </div>
+            <div class="error-msg" id="err-dept">⚠ Required</div>
+          </div>
+        </div>
+
+        <div class="field-grid cols3" style="margin-top:1.25rem">
+          <div class="field">
+            <label>Programme <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-programme">
+              <span class="field-icon">🎯</span>
+              <select id="programme" data-validate="required">
+                <option value="">Select</option>
+                <option>B.Tech</option><option>M.Tech</option>
+                <option>B.Sc</option><option>M.Sc</option>
+                <option>BBA</option><option>MBA</option>
+                <option>B.A</option><option>M.A</option>
+                <option>Ph.D</option><option>Diploma</option>
+              </select>
+            </div>
+            <div class="error-msg" id="err-programme">⚠ Required</div>
+          </div>
+          <div class="field">
+            <label>Semester / Year <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-semester">
+              <span class="field-icon">🗓</span>
+              <select id="semester" data-validate="required">
+                <option value="">Select</option>
+                <option>1st Semester</option><option>2nd Semester</option>
+                <option>3rd Semester</option><option>4th Semester</option>
+                <option>5th Semester</option><option>6th Semester</option>
+                <option>7th Semester</option><option>8th Semester</option>
+              </select>
+            </div>
+            <div class="error-msg" id="err-semester">⚠ Required</div>
+          </div>
+          <div class="field">
+            <label>Admission Type <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-admtype">
+              <span class="field-icon">📋</span>
+              <select id="admtype" data-validate="required">
+                <option value="">Select</option>
+                <option>Merit</option><option>Management</option>
+                <option>Lateral Entry</option><option>NRI</option>
+                <option>Sports Quota</option>
+              </select>
+            </div>
+            <div class="error-msg" id="err-admtype">⚠ Required</div>
+          </div>
+        </div>
+
+        <hr class="section-divider">
+        <div class="section-title">Previous Education</div>
+        <div class="field-grid cols2">
+          <div class="field">
+            <label>Last Institution <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-lastschool">
+              <span class="field-icon">🏫</span>
+              <input type="text" id="lastschool" placeholder="School / College name" data-validate="required">
+            </div>
+            <div class="error-msg" id="err-lastschool">⚠ Required</div>
+          </div>
+          <div class="field">
+            <label>Board / University <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-board">
+              <span class="field-icon">🏛</span>
+              <select id="board" data-validate="required">
+                <option value="">Select board</option>
+                <option>CBSE</option><option>ICSE / ISC</option>
+                <option>State Board (Gujarat)</option><option>State Board (Other)</option>
+                <option>IB</option><option>Foreign University</option>
+              </select>
+            </div>
+            <div class="error-msg" id="err-board">⚠ Required</div>
+          </div>
+        </div>
+        <div class="field-grid cols3" style="margin-top:1.25rem">
+          <div class="field">
+            <label>Passing Year <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-passyear">
+              <span class="field-icon">📅</span>
+              <select id="passyear" data-validate="required">
+                <option value="">Year</option>
+              </select>
+            </div>
+            <div class="error-msg" id="err-passyear">⚠ Required</div>
+          </div>
+          <div class="field">
+            <label>Percentage / CGPA <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-percentage">
+              <span class="field-icon">%</span>
+              <input type="number" id="percentage" min="0" max="100" step="0.01" placeholder="e.g. 87.5" data-validate="required|range:0:100">
+            </div>
+            <div class="error-msg" id="err-percentage">⚠ Valid percentage required</div>
+          </div>
+          <div class="field">
+            <label>Entrance Exam Score</label>
+            <div class="input-wrap field-wrap">
+              <span class="field-icon">📝</span>
+              <input type="text" id="entrance" placeholder="JEE / NEET / CET (optional)">
+            </div>
+          </div>
+        </div>
+
+        <hr class="section-divider">
+        <div class="section-title">Subjects / Interests</div>
+        <div class="check-row">
+          <label class="check-pill"><input type="checkbox" name="interests" value="Math"> Mathematics</label>
+          <label class="check-pill"><input type="checkbox" name="interests" value="Physics"> Physics</label>
+          <label class="check-pill"><input type="checkbox" name="interests" value="CS"> Computer Science</label>
+          <label class="check-pill"><input type="checkbox" name="interests" value="Chem"> Chemistry</label>
+          <label class="check-pill"><input type="checkbox" name="interests" value="Bio"> Biology</label>
+          <label class="check-pill"><input type="checkbox" name="interests" value="Econ"> Economics</label>
+          <label class="check-pill"><input type="checkbox" name="interests" value="Lit"> Literature</label>
+          <label class="check-pill"><input type="checkbox" name="interests" value="Arts"> Fine Arts</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 3 — Guardian Info ══ -->
+    <div id="step3" class="form-section">
+      <div class="card-header">
+        <div class="card-icon green">🏠</div>
+        <div>
+          <h2>Guardian / Parent Details</h2>
+          <p>Emergency contact & family information</p>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="field-grid cols2">
+          <div class="field">
+            <label>Father's Name <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-fname2">
+              <span class="field-icon">👨</span>
+              <input type="text" id="fname2" placeholder="Father's full name" data-validate="required">
+            </div>
+            <div class="error-msg" id="err-fname2">⚠ Required</div>
+          </div>
+          <div class="field">
+            <label>Father's Occupation</label>
+            <div class="input-wrap field-wrap">
+              <span class="field-icon">💼</span>
+              <input type="text" id="foccupation" placeholder="e.g. Engineer">
+            </div>
+          </div>
+        </div>
+        <div class="field-grid cols2" style="margin-top:1.25rem">
+          <div class="field">
+            <label>Mother's Name <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-mname">
+              <span class="field-icon">👩</span>
+              <input type="text" id="mname" placeholder="Mother's full name" data-validate="required">
+            </div>
+            <div class="error-msg" id="err-mname">⚠ Required</div>
+          </div>
+          <div class="field">
+            <label>Mother's Occupation</label>
+            <div class="input-wrap field-wrap">
+              <span class="field-icon">💼</span>
+              <input type="text" id="moccupation" placeholder="e.g. Teacher">
+            </div>
+          </div>
+        </div>
+        <div class="field-grid cols2" style="margin-top:1.25rem">
+          <div class="field">
+            <label>Guardian Phone <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-gphone">
+              <span class="field-icon">📞</span>
+              <input type="tel" id="gphone" placeholder="+91 XXXXX XXXXX" data-validate="required|phone">
+            </div>
+            <div class="error-msg" id="err-gphone">⚠ Valid phone required</div>
+          </div>
+          <div class="field">
+            <label>Annual Family Income</label>
+            <div class="input-wrap field-wrap">
+              <span class="field-icon">₹</span>
+              <select id="income">
+                <option value="">Prefer not to say</option>
+                <option>Below ₹1 Lakh</option><option>₹1–3 Lakh</option>
+                <option>₹3–5 Lakh</option><option>₹5–10 Lakh</option>
+                <option>Above ₹10 Lakh</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <hr class="section-divider">
+        <div class="section-title">Emergency Contact</div>
+        <div class="field-grid cols2">
+          <div class="field">
+            <label>Emergency Contact Name <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-ename">
+              <span class="field-icon">🚨</span>
+              <input type="text" id="ename" placeholder="Full name" data-validate="required">
+            </div>
+            <div class="error-msg" id="err-ename">⚠ Required</div>
+          </div>
+          <div class="field">
+            <label>Relationship <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-erel">
+              <span class="field-icon">🔗</span>
+              <select id="erel" data-validate="required">
+                <option value="">Select relation</option>
+                <option>Father</option><option>Mother</option>
+                <option>Sibling</option><option>Spouse</option>
+                <option>Other Relative</option>
+              </select>
+            </div>
+            <div class="error-msg" id="err-erel">⚠ Required</div>
+          </div>
+        </div>
+        <div class="field-grid" style="margin-top:1.25rem">
+          <div class="field">
+            <label>Emergency Contact Phone <span class="req">*</span></label>
+            <div class="input-wrap field-wrap" id="fw-ephone">
+              <span class="field-icon">📱</span>
+              <input type="tel" id="ephone" placeholder="+91 XXXXX XXXXX" data-validate="required|phone">
+            </div>
+            <div class="error-msg" id="err-ephone">⚠ Valid phone required</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 4 — Documents ══ -->
+    <div id="step4" class="form-section">
+      <div class="card-header">
+        <div class="card-icon amber">📄</div>
+        <div>
+          <h2>Documents & Uploads</h2>
+          <p>Required documents for enrollment verification</p>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="field-grid" style="gap:1rem">
+          <!-- doc item template -->
+          <div class="doc-item" id="doc-aadhar">
+            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem">
+              <div style="display:flex;align-items:center;gap:12px">
+                <span style="font-size:22px">🪪</span>
+                <div>
+                  <p style="font-weight:500;font-size:14px">Aadhaar Card <span style="color:var(--danger)">*</span></p>
+                  <p style="font-size:12px;color:var(--text-muted)">PDF or image, max 2MB</p>
+                </div>
+              </div>
+              <label class="btn-upload">
+                Upload
+                <input type="file" accept=".pdf,image/*" onchange="markUploaded('doc-aadhar',this)" style="display:none">
+              </label>
+            </div>
+            <div class="error-msg" id="err-doc-aadhar">⚠ Aadhaar card is required</div>
+          </div>
+
+          <div class="doc-item" id="doc-marksheet">
+            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem">
+              <div style="display:flex;align-items:center;gap:12px">
+                <span style="font-size:22px">📋</span>
+                <div>
+                  <p style="font-weight:500;font-size:14px">10th / 12th Marksheet <span style="color:var(--danger)">*</span></p>
+                  <p style="font-size:12px;color:var(--text-muted)">PDF or image, max 5MB</p>
+                </div>
+              </div>
+              <label class="btn-upload">
+                Upload
+                <input type="file" accept=".pdf,image/*" onchange="markUploaded('doc-marksheet',this)" style="display:none">
+              </label>
+            </div>
+            <div class="error-msg" id="err-doc-marksheet">⚠ Marksheet is required</div>
+          </div>
+
+          <div class="doc-item" id="doc-tc">
+            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem">
+              <div style="display:flex;align-items:center;gap:12px">
+                <span style="font-size:22px">📜</span>
+                <div>
+                  <p style="font-weight:500;font-size:14px">Transfer Certificate</p>
+                  <p style="font-size:12px;color:var(--text-muted)">PDF or image (optional)</p>
+                </div>
+              </div>
+              <label class="btn-upload">
+                Upload
+                <input type="file" accept=".pdf,image/*" onchange="markUploaded('doc-tc',this)" style="display:none">
+              </label>
+            </div>
+          </div>
+
+          <div class="doc-item" id="doc-passport">
+            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem">
+              <div style="display:flex;align-items:center;gap:12px">
+                <span style="font-size:22px">🛂</span>
+                <div>
+                  <p style="font-weight:500;font-size:14px">Passport / Pan Card (optional)</p>
+                  <p style="font-size:12px;color:var(--text-muted)">PDF or image, max 2MB</p>
+                </div>
+              </div>
+              <label class="btn-upload">
+                Upload
+                <input type="file" accept=".pdf,image/*" onchange="markUploaded('doc-passport',this)" style="display:none">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <hr class="section-divider">
+        <div class="section-title">Hostel & Additional</div>
+        <div class="field-grid cols2">
+          <div class="field">
+            <label>Hostel Required?</label>
+            <div class="check-row">
+              <label class="check-pill"><input type="radio" name="hostel" value="yes"> Yes</label>
+              <label class="check-pill"><input type="radio" name="hostel" value="no" checked> No</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>Transport Required?</label>
+            <div class="check-row">
+              <label class="check-pill"><input type="radio" name="transport" value="yes"> Yes</label>
+              <label class="check-pill"><input type="radio" name="transport" value="no" checked> No</label>
+            </div>
+          </div>
+        </div>
+        <div class="field" style="margin-top:1.25rem">
+          <label>Special Needs / Remarks</label>
+          <div class="input-wrap field-wrap textarea">
+            <span class="field-icon" style="top:14px;transform:none">💬</span>
+            <textarea id="remarks" placeholder="Any medical conditions, disabilities, or special requirements..."></textarea>
+          </div>
+        </div>
+
+        <div style="margin-top:1.5rem;padding:1rem;background:rgba(99,179,237,0.07);border:1px solid var(--border);border-radius:var(--radius)">
+          <label class="check-pill" style="background:transparent;border:none;padding:0;border-radius:0;gap:10px;font-size:13px;color:var(--text-muted)">
+            <input type="checkbox" id="declaration" style="width:16px;height:16px;padding:0;accent-color:var(--accent)">
+            I declare that all information provided is true and accurate to the best of my knowledge. I agree to the Terms & Conditions and Privacy Policy of the institution.
+          </label>
+          <div class="error-msg" id="err-declaration">⚠ You must accept the declaration to proceed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 5 — Review ══ -->
+    <div id="step5" class="form-section">
+      <div class="card-header">
+        <div class="card-icon blue">✅</div>
+        <div>
+          <h2>Review & Submit</h2>
+          <p>Confirm your details before final submission</p>
+        </div>
+      </div>
+      <div class="section-body" id="reviewBody">
+        <div class="summary-grid" id="summaryGrid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ Footer ══ -->
+    <div class="card-footer" id="formFooter">
+      <div class="progress-text">Step <span id="stepNum">1</span> of 5</div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btnPrev" style="display:none" onclick="prevStep()">← Back</button>
+        <button class="btn btn-primary" id="btnNext" onclick="nextStep()">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success -->
+  <div class="form-card" id="successCard" style="display:none;max-width:680px;width:100%">
+    <div class="success-state show">
+      <div class="success-icon">🎉</div>
+      <h2>Registration Complete!</h2>
+      <p>Your student profile has been submitted successfully. You'll receive a confirmation email shortly.</p>
+      <div class="student-id" id="studentIdDisplay">STU-2025-0000</div>
+      <p style="font-size:13px;color:var(--text-dim)">Save this ID — you'll need it to log in and track your admission status.</p>
+      <button class="btn btn-primary" onclick="resetPortal()">Register Another Student</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let currentStep = 1;
+const totalSteps = 5;
+const uploadedDocs = {};
+
+// ── Dept map ──
+const deptMap = {
+  'Engineering & Technology': ['Computer Science & Engineering','Electronics & Communication','Mechanical Engineering','Civil Engineering','Chemical Engineering','IT'],
+  'Science & Mathematics': ['Mathematics','Physics','Chemistry','Statistics','Biotechnology'],
+  'Humanities & Social Science': ['English Literature','History','Political Science','Psychology','Sociology'],
+  'Business & Management': ['Finance','Marketing','Human Resources','Operations','Entrepreneurship'],
+  'Arts & Design': ['Fine Arts','Graphic Design','Architecture','Fashion Design','Film & Media'],
+};
+
+function updateDept() {
+  const f = document.getElementById('faculty').value;
+  const d = document.getElementById('dept');
+  d.innerHTML = '<option value="">Select department</option>';
+  if(deptMap[f]) deptMap[f].forEach(dep => { const o = document.createElement('option'); o.textContent = dep; d.appendChild(o); });
+}
+
+// Populate years
+(function(){
+  const sel = document.getElementById('passyear');
+  const yr = new Date().getFullYear();
+  for(let y = yr; y >= yr-15; y--){
+    const o = document.createElement('option'); o.value = y; o.textContent = y; sel.appendChild(o);
+  }
+})();
+
+// ── Password strength ──
+function checkStrength(pw) {
+  const segs = [document.getElementById('seg1'),document.getElementById('seg2'),document.getElementById('seg3'),document.getElementById('seg4')];
+  const label = document.getElementById('strengthLabel');
+  let score = 0;
+  if(pw.length >= 8) score++;
+  if(/[A-Z]/.test(pw)) score++;
+  if(/[0-9]/.test(pw)) score++;
+  if(/[^A-Za-z0-9]/.test(pw)) score++;
+  const colors = ['#fc8181','#f6ad55','#f6e05e','#68d391'];
+  const labels = ['Weak','Fair','Good','Strong'];
+  segs.forEach((s,i) => { s.style.background = i < score ? colors[score-1] : 'var(--surface2)'; });
+  label.textContent = pw.length === 0 ? 'Enter a password' : labels[score-1] || 'Weak';
+  label.style.color = pw.length === 0 ? 'var(--text-dim)' : colors[score-1];
+}
+
+// ── Photo preview ──
+document.getElementById('photoInput').addEventListener('change', function(){
+  const f = this.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const prev = document.getElementById('photoPreview');
+    prev.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+  };
+  r.readAsDataURL(f);
+});
+
+// ── Doc upload marker ──
+function markUploaded(docId, input) {
+  if(!input.files[0]) return;
+  uploadedDocs[docId] = input.files[0].name;
+  const item = document.getElementById(docId);
+  const btn = item.querySelector('.btn-upload');
+  btn.textContent = '✓ Uploaded';
+  btn.style.background = 'rgba(104,211,145,0.15)';
+  btn.style.borderColor = 'var(--accent3)';
+  btn.style.color = 'var(--accent3)';
+  clearError('doc-'+docId.split('-')[1]);
+}
+
+// ── Validation ──
+function validate(id, rules) {
+  const el = document.getElementById(id);
+  if(!el) return true;
+  const val = el.value.trim();
+  const errEl = document.getElementById('err-' + id);
+  const fw = document.getElementById('fw-' + id);
+  let msg = '';
+
+  for(const rule of rules.split('|')) {
+    const [r, ...args] = rule.split(':');
+    if(r === 'required' && !val) { msg = errEl ? errEl.textContent.replace('⚠ ','') : 'Required'; break; }
+    if(r === 'email' && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) { msg = 'Valid email required'; break; }
+    if(r === 'phone' && val && !/^[\+\d\s\-\(\)]{7,15}$/.test(val)) { msg = 'Valid phone required'; break; }
+    if(r === 'minlen' && val.length < +args[0]) { msg = `Min ${args[0]} characters required`; break; }
+    if(r === 'password' && val && val.length < 8) { msg = 'Min 8 characters required'; break; }
+    if(r === 'match') { const other = document.getElementById(args[0]); if(other && val !== other.value) { msg = 'Passwords must match'; break; } }
+    if(r === 'range' && val) { const n = +val; if(n < +args[0] || n > +args[1]) { msg = `Value must be between ${args[0]}–${args[1]}`; break; } }
+    if(r === 'age' && val) { const d = new Date(val); const age = (new Date()-d)/(1000*60*60*24*365); if(age < +args[0]) { msg = 'Age too young'; break; } }
+  }
+
+  if(msg) {
+    el.classList.add('error'); el.classList.remove('success');
+    if(errEl) { errEl.textContent = '⚠ ' + msg; errEl.classList.add('visible'); }
+    if(fw) fw.classList.add('error-wrap');
+    return false;
+  } else {
+    el.classList.remove('error'); if(val) el.classList.add('success');
+    if(errEl) errEl.classList.remove('visible');
+    if(fw) fw.classList.remove('error-wrap');
+    return true;
+  }
+}
+
+function clearError(id) {
+  const errEl = document.getElementById('err-' + id);
+  if(errEl) errEl.classList.remove('visible');
+}
+
+// ── Step validators ──
+const stepValidators = {
+  1: () => {
+    let ok = true;
+    ok = validate('fname','required|minlen:2') && ok;
+    ok = validate('lname','required|minlen:2') && ok;
+    ok = validate('dob','required') && ok;
+    ok = validate('gender','required') && ok;
+    ok = validate('nationality','required') && ok;
+    ok = validate('email','required|email') && ok;
+    ok = validate('phone','required|phone') && ok;
+    ok = validate('address','required|minlen:10') && ok;
+    ok = validate('password','required|password') && ok;
+    ok = validate('confirm','required|match:password') && ok;
+    return ok;
+  },
+  2: () => {
+    let ok = true;
+    ok = validate('acyear','required') && ok;
+    ok = validate('faculty','required') && ok;
+    ok = validate('dept','required') && ok;
+    ok = validate('programme','required') && ok;
+    ok = validate('semester','required') && ok;
+    ok = validate('admtype','required') && ok;
+    ok = validate('lastschool','required') && ok;
+    ok = validate('board','required') && ok;
+    ok = validate('passyear','required') && ok;
+    ok = validate('percentage','required|range:0:100') && ok;
+    return ok;
+  },
+  3: () => {
+    let ok = true;
+    ok = validate('fname2','required') && ok;
+    ok = validate('mname','required') && ok;
+    ok = validate('gphone','required|phone') && ok;
+    ok = validate('ename','required') && ok;
+    ok = validate('erel','required') && ok;
+    ok = validate('ephone','required|phone') && ok;
+    return ok;
+  },
+  4: () => {
+    let ok = true;
+    const reqDocs = ['doc-aadhar','doc-marksheet'];
+    reqDocs.forEach(d => {
+      const key = d;
+      if(!uploadedDocs[key]) {
+        const e = document.getElementById('err-' + d.split('-')[1]);
+        if(e) { e.textContent = '⚠ This document is required'; e.classList.add('visible'); }
+        ok = false;
+      }
+    });
+    const decl = document.getElementById('declaration');
+    const declErr = document.getElementById('err-declaration');
+    if(!decl.checked) { declErr.classList.add('visible'); ok = false; }
+    else declErr.classList.remove('visible');
+    return ok;
+  },
+  5: () => true,
+};
+
+// ── Navigation ──
+function goToStep(n) {
+  document.getElementById('step'+currentStep).classList.remove('active');
+  document.querySelectorAll('.step-item').forEach((el,i) => {
+    el.classList.remove('active','completed');
+    if(i+1 < n) el.classList.add('completed');
+    if(i+1 === n) el.classList.add('active');
+  });
+  currentStep = n;
+  document.getElementById('step'+n).classList.add('active');
+  document.getElementById('stepNum').textContent = n;
+  document.getElementById('btnPrev').style.display = n > 1 ? 'flex' : 'none';
+  const btnNext = document.getElementById('btnNext');
+  if(n === totalSteps) {
+    btnNext.textContent = '🚀 Submit Registration';
+    btnNext.className = 'btn btn-success';
+    buildSummary();
+  } else {
+    btnNext.textContent = 'Continue →'; btnNext.className = 'btn btn-primary';
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function nextStep() {
+  if(!stepValidators[currentStep]()) return;
+  if(currentStep < totalSteps) goToStep(currentStep + 1);
+  else submitForm();
+}
+
+function prevStep() { if(currentStep > 1) goToStep(currentStep - 1); }
+
+// ── Summary ──
+function buildSummary() {
+  const g = v => { const el = document.getElementById(v); return el ? el.value || '—' : '—'; };
+  const sections = [
+    { title:'Personal', rows:[['Full Name', g('fname')+' '+g('lname')],['DOB',g('dob')],['Gender',g('gender')],['Email',g('email')],['Phone',g('phone')]] },
+    { title:'Academic', rows:[['Programme',g('programme')],['Faculty',g('faculty')],['Semester',g('semester')],['Admission',g('admtype')],['Acad. Year',g('acyear')]] },
+    { title:'Education', rows:[['Last School',g('lastschool')],['Board',g('board')],['Pass Year',g('passyear')],['Percentage',g('percentage')+'%']] },
+    { title:'Guardian', rows:[["Father's",g('fname2')],["Mother's",g('mname')],['Guardian Ph.',g('gphone')],['Emergency',g('ename')+' ('+g('erel')+')'],['Emg. Phone',g('ephone')]] },
+  ];
+  const grid = document.getElementById('summaryGrid');
+  grid.innerHTML = sections.map(sec =>
+    `<div class="summary-section">
+      <h4>${sec.title}</h4>
+      ${sec.rows.map(([k,v]) => `<div class="summary-row"><span class="key">${k}</span><span class="val">${v}</span></div>`).join('')}
+    </div>`
+  ).join('');
+}
+
+// ── Submit ──
+function submitForm() {
+  const id = 'STU-2025-' + String(Math.floor(1000+Math.random()*9000));
+  document.getElementById('studentIdDisplay').textContent = id;
+  document.getElementById('formCard').style.display = 'none';
+  document.querySelector('.steps-nav').style.display = 'none';
+  document.getElementById('successCard').style.display = 'block';
+}
+
+function resetPortal() {
+  document.getElementById('formCard').style.display = 'block';
+  document.querySelector('.steps-nav').style.display = 'flex';
+  document.getElementById('successCard').style.display = 'none';
+  goToStep(1);
+}
+
+// Live validation on blur
+document.querySelectorAll('input[data-validate], select[data-validate], textarea[data-validate]').forEach(el => {
+  el.addEventListener('blur', () => {
+    const rules = el.getAttribute('data-validate');
+    if(rules) validate(el.id, rules);
+  });
+  el.addEventListener('input', () => {
+    if(el.classList.contains('error')) {
+      const rules = el.getAttribute('data-validate');
+      if(rules) validate(el.id, rules);
+    }
+  });
+});
+</script>
+</body>
+</html>
